@@ -584,6 +584,7 @@ func (app *application) handleHome(w http.ResponseWriter, r *http.Request) {
 		EncryptionAvailable           bool
 		ExperimentalOperationsEnabled bool
 		DiscoveredIPs                 map[string]string
+		BackupDirectoryOptions        []string
 		InitialStatus                 statusSnapshot
 		Version                       string
 		Commit                        string
@@ -604,6 +605,7 @@ func (app *application) handleHome(w http.ResponseWriter, r *http.Request) {
 		EncryptionAvailable:           app.secretStore != nil && app.secretStore.Available(),
 		ExperimentalOperationsEnabled: app.enableExperimentalOperations,
 		DiscoveredIPs:                 discoveredIPs,
+		BackupDirectoryOptions:        backupDirectoryOptions(app.paths.BackupsRoot, configs),
 		Version:                       buildinfo.Version,
 		Commit:                        buildinfo.Commit,
 		SourceURL:                     buildinfo.SourceURL,

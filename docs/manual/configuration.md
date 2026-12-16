@@ -155,10 +155,12 @@ Edit these through Backup settings; see [automatic backups](scheduling.md) for a
 | `min_battery_level` | `20` | 0–100; manual backups also check battery/charging conditions. |
 | `only_when_charging` | `true` | Start backups only while charging. |
 | `auto_backup_enabled` | `false` | After saving, later scheduler checks decide whether to start; this is not a run-now button. |
-| `backup_directory` | `/backups` | Defaults to the backup root; use a container path, not a host path or a path outside that root. |
+| `backup_directory` | `/backups` | Choose the backup root or one of its existing direct subfolders in device settings. Existing nested settings remain selectable. The selected path is inside the container, never a host path. |
 | `network_address` | `empty` | Optional device IP literal; hostnames and special addresses such as loopback are rejected. |
 | `history` | `enabled: true, count: 2` | Per-device historical backup retention policy; new devices default to keeping the latest 2 normal backups (existing devices keep their saved setting). |
 | `restore_enabled` | `false` | Separate per-device restore permission; leave off for routine backup. |
+
+To offer another disk or NAS share in the picker, mount it under `/backups/<name>` in Compose and recreate the container. The picker then lists that folder after a page reload. Docker cannot access an unmapped host directory, and changing a device's selection does not move its existing backup.
 
 `udid`, `name` and `device_type` identify/display a device; `last_backup` and `last_backup_connection` record the most recent success; `removed_at` records removal. Do not edit them to control scheduling. Re-adding a removed device may resume its saved automatic schedule.
 

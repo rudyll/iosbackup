@@ -23,6 +23,7 @@ type homePayload struct {
 	EncryptionAvailable           bool
 	ExperimentalOperationsEnabled bool
 	DiscoveredIPs                 map[string]string
+	BackupDirectoryOptions       []string
 	Version                       string
 	Commit                        string
 	SourceURL                     string
@@ -34,6 +35,9 @@ type homePayload struct {
 
 func renderIndex(t *testing.T, p homePayload) string {
 	t.Helper()
+	if len(p.BackupDirectoryOptions) == 0 {
+		p.BackupDirectoryOptions = []string{"/backups"}
+	}
 	if p.Commit == "" {
 		p.Commit = buildinfo.Commit
 	}
@@ -67,6 +71,8 @@ func TestIndexTemplateOnlineDevice(t *testing.T) {
 	})
 	// 新模板：分段导航 + 每设备的 id/handler + i18n 字典 + CSRF
 	for _, want := range []string{
+		`<select id="backupDir-U-ON"`, // 保存位置只能从已映射目录选择
+		`<option value="/backups" selected>`,
 		"networkAddress-U-ON",          // 设备 IP 输入框 id
 		"switchSection('U-ON'",         // 分段导航 handler
 		"openRestoreModal('U-ON'",      // 恢复入口（RestoreEnabled=true）
