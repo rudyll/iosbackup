@@ -1,0 +1,31 @@
+name: iOS Backup
+version: "1.6.0-rudy.1"
+slug: iosbackup
+description: Back up iPhone and iPad to a mounted NAS share
+stage: experimental
+url: https://github.com/rudyll/iosbackup
+arch:
+  - aarch64
+  - amd64
+image: ghcr.io/rudyll/iosbackup
+init: true
+startup: application
+boot: manual
+host_network: true
+usb: true
+udev: true
+map:
+  - type: data
+    path: /var/lib/lockdown
+  - type: share
+    path: /backups
+    read_only: false
+environment:
+  PORT: "9000"
+  IOSBK_LISTEN_ADDR: "0.0.0.0"
+  IOSBK_AUTH_ENABLED: "true"
+  IOSBK_CONFIGS_DIR: "/var/lib/lockdown/configs"
+  IOSBK_BACKUPS_DIR: "/backups/iosbackup"
+  IOSBK_ENABLE_EXPERIMENTAL_OPERATIONS: "false"
+webui: "http://[HOST]:9000"
+watchdog: "http://[HOST]:9000/healthz"
