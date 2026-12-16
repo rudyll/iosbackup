@@ -14,7 +14,7 @@ RUN GOOS="$TARGETOS" GOARCH="$TARGETARCH" go build -trimpath \
     -ldflags="-w -s -X iosbackup/internal/buildinfo.Version=1.6.0-rudy.1 -X iosbackup/internal/buildinfo.Commit=${IOSBK_COMMIT} -X iosbackup/internal/buildinfo.SourceURL=https://github.com/rudyll/iosbackup" \
     -o /iosbackup ./cmd/iosbackup
 
-FROM ghcr.io/razeencheng/iosbackup:1.6.0
+FROM ghcr.io/razeencheng/iosbackup:v1.6.0
 COPY --from=service /iosbackup /app/iosbackup
 LABEL org.opencontainers.image.source="https://github.com/rudyll/iosbackup" \
       org.opencontainers.image.version="1.6.0-rudy.1"
