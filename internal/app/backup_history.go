@@ -414,11 +414,19 @@ func (app *application) collectBackupHistoryResult(ctx context.Context, udid str
 	if err != nil {
 		return false, err
 	}
+	app.mu.RLock()
+	cfg := cloneBackupConfig(app.configs[udid])
+	app.mu.RUnlock()
+	versionEnabled := cfg != nil && cfg.History.Enabled && cfg.History.PreserveIOSVersions && st.Phase == "active"
+	versionProtected, _, err := app.historyIOSVersionProtection(ctx, stores, versionEnabled)
+	if err != nil {
+		return false, err
+	}
 	for _, store := range stores {
 		if err = ctx.Err(); err != nil {
 			return deferred, err
 		}
-		req := backupstore.RetentionRequest{Policy: backupstore.Policy{Enabled: st.Phase == "active", Count: st.Count}, EpochID: st.EpochID, GenerationID: gen.ID, Now: app.nowTime()}
+		req := backupstore.RetentionRequest{Policy: backupstore.Policy{Enabled: st.Phase == "active", Count: st.Count}, EpochID: st.EpochID, GenerationID: gen.ID, Now: app.nowTime(), VersionProtectedIDs: versionProtected}
 		plan, err := store.PlanGC(req)
 		if err != nil {
 			return deferred, err

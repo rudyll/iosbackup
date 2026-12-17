@@ -51,6 +51,29 @@ func TestRetentionLatestCount(t *testing.T) {
 		})
 	}
 }
+func TestRetentionIOSVersionsAreExtraToFiveOrdinaryPoints(t *testing.T) {
+	c, r := retentionFixture()
+	r.Policy.Count = 5
+	ids := make([]string, 9)
+	for i := range ids {
+		ids[i] = retentionPoint(&c, r, i, 9-i, "UTC")
+	}
+	r.VersionProtectedIDs = map[string]bool{ids[0]: true, ids[2]: true}
+	plan, err := PlanRetention(c, r, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Retain) != 7 || len(plan.Delete) != 2 || plan.Retain[ids[0]] != "ios_version" || plan.Retain[ids[2]] != "ios_version" {
+		t.Fatalf("version points must add to five ordinary slots: %+v", plan)
+	}
+	// When a third newer version displaces the oldest, its point returns to
+	// ordinary retention and can expire without changing the five slots.
+	delete(r.VersionProtectedIDs, ids[0])
+	plan, err = PlanRetention(c, r, nil)
+	if err != nil || len(plan.Retain) != 6 || len(plan.Delete) != 3 {
+		t.Fatalf("displaced version point should expire: %+v %v", plan, err)
+	}
+}
 func TestRetentionCountsSameDayBackups(t *testing.T) {
 	c, r := retentionFixture()
 	r.Policy.Count = 3

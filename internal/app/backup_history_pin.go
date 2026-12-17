@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"iosbackup/internal/backupstore"
 	"slices"
 	"time"
@@ -31,7 +32,15 @@ func (app *application) previewHistoryUnpin(s *backupstore.Store, p backupstore.
 	if err != nil {
 		return historyPinPreview{}, err
 	}
-	req := backupstore.RetentionRequest{Policy: policy, EpochID: st.EpochID, GenerationID: generation.Current, Now: app.nowTime()}
+	stores, err := app.backupStorage.deviceStores(p.UDID)
+	if err != nil {
+		return historyPinPreview{}, err
+	}
+	versionProtected, _, err := app.historyIOSVersionProtection(context.Background(), stores, policy.Enabled && policy.PreserveIOSVersions)
+	if err != nil {
+		return historyPinPreview{}, err
+	}
+	req := backupstore.RetentionRequest{Policy: policy, EpochID: st.EpochID, GenerationID: generation.Current, Now: app.nowTime(), VersionProtectedIDs: versionProtected}
 	plan, err := s.PlanPinChange(req, p.ID, false, revision)
 	if err != nil {
 		return historyPinPreview{}, err

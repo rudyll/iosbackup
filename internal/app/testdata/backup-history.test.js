@@ -7,6 +7,7 @@ window.IOSBKI18n={t:key=>key,has:()=>true};
 assert.match(api.policyNotice({policy_operation:{state:'failed',phase:'import',error_code:'api.history_storage_permission'}}),/console\.historyPhase\.import.*api\.history_storage_permission/);
 assert.equal(typeof api.policyNeedsConfirmation,'function');
 assert.equal(api.policyNeedsConfirmation({preview:{previous:{enabled:true},policy:{enabled:true}},affected_count:0}),false);
+assert.equal(api.policyNeedsConfirmation({preview:{previous:{enabled:true,preserve_ios_versions:false},policy:{enabled:true,preserve_ios_versions:true}},affected_count:0}),true,'version safeguard changes require confirmation');
 assert.equal(api.policyNeedsConfirmation({preview:{previous:{enabled:false},policy:{enabled:true}},affected_count:0}),true);
 assert.equal(api.policyNeedsConfirmation({preview:{previous:{enabled:true},policy:{enabled:true}},affected_count:1}),true);
 assert.equal(api.policyNeedsConfirmation({}),true,'missing impact data must not skip confirmation');

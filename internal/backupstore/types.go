@@ -21,8 +21,9 @@ var (
 )
 
 type Policy struct {
-	Enabled bool `json:"enabled"`
-	Count   int  `json:"count"`
+	Enabled             bool `json:"enabled"`
+	Count               int  `json:"count"`
+	PreserveIOSVersions bool `json:"preserve_ios_versions,omitempty"`
 }
 
 func (p Policy) Normalize() (Policy, error) {

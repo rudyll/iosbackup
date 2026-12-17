@@ -1,5 +1,5 @@
 name: iOS Backup
-version: "1.6.0-rudy.1"
+version: "1.6.0-rudy.2"
 slug: iosbackup
 description: Back up iPhone and iPad to a mounted NAS share
 stage: experimental

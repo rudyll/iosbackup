@@ -221,7 +221,7 @@
     var free=text('consoleFree-'+u,tr('console.freeSpace',{size:available?bytes(storage.available_bytes):tr('history.unknown')}));
     if(free){free.setAttribute('data-hint',tr('console.checkedAt',{time:formatDate(storage.checked_at)})+(available?'':' · '+tr('console.storageUnavailable')));}
     var notice=text('consoleStorageNotice-'+u,noticeText);if(notice)notice.classList.toggle('hidden',!noticeText);
-    text('historyPolicySummary-'+u,tr(data.policy.enabled?'history.policySummary':'history.policySummaryOff',{limit:data.policy.count})+(global.IOSBKHistory&&global.IOSBKHistory.policyNotice?' '+global.IOSBKHistory.policyNotice(data):''));
+    text('historyPolicySummary-'+u,tr(data.policy.enabled?'history.policySummary':'history.policySummaryOff',{limit:data.policy.count})+(data.policy.enabled&&data.policy.preserve_ios_versions?' · '+tr('history.iosVersionSummary'):'')+(global.IOSBKHistory&&global.IOSBKHistory.policyNotice?' '+global.IOSBKHistory.policyNotice(data):''));
     var currentCard = get('currentBackup-' + u);
     if (currentCard) {
       currentCard.classList.toggle('hidden', source.kind === 'point' && source.available);

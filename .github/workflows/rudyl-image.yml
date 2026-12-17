@@ -2,7 +2,7 @@ name: Build Rudy iOS Backup image
 
 on:
   push:
-    branches: [rudyl/recovery-and-storage]
+    branches: [rudyl/recovery-and-storage, rudyl/ios-version-safeguard]
     paths:
       - Dockerfile.rudyl
       - go.mod
@@ -37,5 +37,5 @@ jobs:
           file: Dockerfile.rudyl
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/rudyll/iosbackup:1.6.0-rudy.1
+          tags: ghcr.io/rudyll/iosbackup:1.6.0-rudy.2
           build-args: IOSBK_COMMIT=${{ github.sha }}

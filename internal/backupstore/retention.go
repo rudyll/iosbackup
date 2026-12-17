@@ -11,6 +11,9 @@ type RetentionRequest struct {
 	Policy                Policy
 	EpochID, GenerationID string
 	Now                   time.Time
+	// VersionProtectedIDs is selected across all stores for this device. These
+	// points are additional to the ordinary Count and to user-pinned points.
+	VersionProtectedIDs map[string]bool
 }
 type RetentionPlan struct {
 	Revision uint64            `json:"revision"`
@@ -36,7 +39,7 @@ func PlanRetention(c Catalog, r RetentionRequest, leases map[string]int) (Retent
 		}
 		switch p.State {
 		case "normal":
-			if !p.Pinned {
+			if !p.Pinned && !r.VersionProtectedIDs[p.ID] {
 				normal = append(normal, p)
 			}
 		case "pending":
@@ -66,6 +69,8 @@ func PlanRetention(c Catalog, r RetentionRequest, leases map[string]int) (Retent
 			reason = "disabled"
 		case p.Pinned:
 			reason = "pinned"
+		case r.VersionProtectedIDs[id]:
+			reason = "ios_version"
 		case p.Manual:
 			reason = "manual"
 		case p.Generation.ID != r.GenerationID:

@@ -72,6 +72,10 @@ func (app *application) previewHistoryPolicy(ctx context.Context, udid string, p
 	if err != nil {
 		return preview, err
 	}
+	versionProtected, _, err := app.historyIOSVersionProtection(ctx, stores, policy.Enabled && policy.PreserveIOSVersions && st.Phase == "active")
+	if err != nil {
+		return preview, err
+	}
 	for _, s := range stores {
 		if err = ctx.Err(); err != nil {
 			return preview, err
@@ -79,7 +83,7 @@ func (app *application) previewHistoryPolicy(ctx context.Context, udid string, p
 		// Disabling preserves every point; re-enabling leaves old manual points alone.
 		effective := policy
 		effective.Enabled = policy.Enabled && st.Phase == "active"
-		plan, err := s.PlanGC(backupstore.RetentionRequest{Policy: effective, EpochID: st.EpochID, GenerationID: generations.Current, Now: app.nowTime()})
+		plan, err := s.PlanGC(backupstore.RetentionRequest{Policy: effective, EpochID: st.EpochID, GenerationID: generations.Current, Now: app.nowTime(), VersionProtectedIDs: versionProtected})
 		if err != nil {
 			return preview, err
 		}

@@ -62,6 +62,7 @@ type historyPointView struct {
 	Timezone               string            `json:"timezone"`
 	State                  string            `json:"state"`
 	Encryption             string            `json:"encryption"`
+	IOSVersion             string            `json:"ios_version,omitempty"`
 	GenerationID           string            `json:"generation_id"`
 	Check                  backupstore.Check `json:"check"`
 	Review                 backupstore.Check `json:"review"`
@@ -226,6 +227,17 @@ func (app *application) handleBackupHistory(w http.ResponseWriter, r *http.Reque
 	unavailable := []string{}
 	var bytes int64
 	allKnown := true
+	var stores []*backupstore.Store
+	for _, loc := range locations {
+		if s, err := app.backupStorage.store(loc.ID); err == nil {
+			stores = append(stores, s)
+		}
+	}
+	versionProtected, versions, versionErr := app.historyIOSVersionProtection(r.Context(), stores, policy.Enabled && policy.PreserveIOSVersions && st.Phase == "active")
+	if versionErr != nil {
+		historyError(w, versionErr)
+		return
+	}
 	for _, loc := range locations {
 		s, e := app.backupStorage.store(loc.ID)
 		if e != nil {
@@ -235,7 +247,7 @@ func (app *application) handleBackupHistory(w http.ResponseWriter, r *http.Reque
 			}
 			continue
 		}
-		plan, e := s.PlanGC(backupstore.RetentionRequest{Policy: backupstore.Policy{Enabled: policy.Enabled && st.Phase == "active", Count: policy.Count}, EpochID: st.EpochID, GenerationID: generation, Now: app.nowTime()})
+		plan, e := s.PlanGC(backupstore.RetentionRequest{Policy: backupstore.Policy{Enabled: policy.Enabled && st.Phase == "active", Count: policy.Count}, EpochID: st.EpochID, GenerationID: generation, Now: app.nowTime(), VersionProtectedIDs: versionProtected})
 		if e != nil {
 			unavailable = append(unavailable, loc.ID)
 			if st.EpochID != "" {
@@ -254,6 +266,10 @@ func (app *application) handleBackupHistory(w http.ResponseWriter, r *http.Reque
 				continue
 			}
 			v := pointView(p, c, used, plan.Retain[p.ID])
+			v.IOSVersion = versions[p.ID]
+			if v.Reason == "ios_version" && v.IOSVersion == "" {
+				v.Reason = "ios_version_unknown"
+			}
 			v.CanDelete = v.CanDelete && !busy
 			v.CanPin = !busy
 			v.CanCheck = v.CanCheck && !busy
